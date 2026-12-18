@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Test de impresión · Kiosk</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <h1>Test de impresión</h1>
+  <span id="apiBadge" class="badge">comprobando…</span>
+</header>
+
+<main class="layout">
+  <section class="editor">
+    <div class="panel">
+      <h2>Ticket</h2>
+      <div class="add-row">
+        <button data-add="text">+ Texto</button>
+        <button data-add="style">+ Estilo</button>
+        <button data-add="image">+ Imagen</button>
+        <button data-add="qr">+ QR</button>
+        <button data-add="feed">+ Salto</button>
+        <button data-add="line">+ Línea</button>
+      </div>
+      <div class="add-row">
+        <label>Ejemplos:
+          <select id="preset"><option value="">— elegir —</option></select>
+        </label>
+        <button id="clearAll" class="ghost">Vaciar</button>
+      </div>
+      <p class="hint">Cada bloque es un ítem de <code>KioskPrint.print()</code>. Para dar formato distinto a partes de
+        una misma línea, usá varios bloques de texto con «Salto de línea» desactivado (o un bloque <em>Estilo</em>
+        que fije valores para los siguientes).</p>
+      <div id="items"></div>
+    </div>
+
+    <div class="panel">
+      <h2>Opciones del trabajo</h2>
+      <div class="grid">
+        <label>Corte
+          <select id="cut">
+            <option value="">(según ajustes)</option>
+            <option value="partial">partial</option>
+            <option value="full">full</option>
+            <option value="none">none</option>
+          </select>
+        </label>
+        <label>Avance antes del corte (feed)
+          <input id="feed" type="number" min="0" max="50" placeholder="(según ajustes)">
+        </label>
+        <label>Ancho del papel (solo vista previa)
+          <select id="paper">
+            <option value="384">58 mm · 384 puntos</option>
+            <option value="576">80 mm · 576 puntos</option>
+          </select>
+        </label>
+      </div>
+    </div>
+  </section>
+
+  <section class="side">
+    <div class="panel sticky">
+      <h2>Imprimir</h2>
+      <div class="add-row">
+        <button id="btnPrint" class="primary">Imprimir</button>
+        <button id="btnStatus">Estado de la impresora</button>
+      </div>
+      <div id="log" class="log" aria-live="polite"></div>
+    </div>
+
+    <div class="panel">
+      <h2>Vista previa <small>(aproximada)</small></h2>
+      <div class="paper-wrap"><div id="paper-view" class="paper"></div></div>
+      <p class="hint">La vista previa es orientativa: los QR se dibujan como marcador y la fuente real depende de la
+        impresora. Lo que cuenta es el papel.</p>
+    </div>
+
+    <div class="panel">
+      <h2>JSON de la petición</h2>
+      <pre id="json" class="json"></pre>
+      <div class="add-row">
+        <button id="btnCopy">Copiar JSON</button>
+      </div>
+      <details>
+        <summary>Importar JSON</summary>
+        <textarea id="importText" rows="6" placeholder='{"items":[{"type":"text","text":"Hola"}]}'></textarea>
+        <button id="btnImport">Cargar</button>
+      </details>
+    </div>
+  </section>
+</main>
+
+<script src="app.js"></script>
+</body>
+</html>
