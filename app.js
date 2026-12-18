@@ -134,7 +134,10 @@ function fieldHtml(it, f) {
         <input type="file" accept="image/*" data-file="1">
         <button type="button" data-act="logo">Logo de ejemplo</button>
         <button type="button" data-act="photo">Degradé / foto de ejemplo</button>
-      </div>${v ? `<img class="thumb" src="${h(v)}" alt="">` : `<div class="hint">Sin imagen</div>`}`;
+      </div>
+      <div class="row"><input type="text" data-k="urlTmp" placeholder="https://… URL de la imagen" value="${h(it.urlTmp || "")}" style="flex:1;min-width:180px">
+        <button type="button" data-act="url">Cargar URL</button></div>
+      ${v ? `<img class="thumb" src="${h(v)}" alt="">` : `<div class="hint">Sin imagen</div>`}`;
   } else control = `<input id="${id}" type="text" data-k="${f.k}" placeholder="${f.ph || ""}" value="${h(v || "")}">`;
   return `<label class="${cls}">${h(f.label)}${control}</label>`;
 }
@@ -189,6 +192,7 @@ $("#items").addEventListener("click", (e) => {
     case "del": state.items.splice(idx, 1); break;
     case "logo": it.src = sampleLogo(); break;
     case "photo": it.src = samplePhoto(); break;
+    case "url": loadUrl(it); return;
   }
   renderItems();
 });
@@ -204,7 +208,23 @@ document.querySelectorAll("[data-add]").forEach((b) =>
 // ---------- Imágenes ----------
 function loadFile(input) {
   const it = findItem(input), file = input.files && input.files[0];
-  if (!file) return;
+  if (file) loadBlob(it, file);
+}
+
+async function loadUrl(it) {
+  const url = (it.urlTmp || "").trim();
+  if (!url) { log("err", "Escribí la URL de la imagen"); return; }
+  log("info", "Descargando " + url + " …");
+  try {
+    const res = await fetch(url, { mode: "cors" });
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    loadBlob(it, await res.blob());
+  } catch (e) {
+    log("err", "No se pudo cargar la imagen (" + e.message + "). El servidor debe permitir CORS; si no, probá con una imagen de GitHub Pages / raw.githubusercontent.com o un data URL.");
+  }
+}
+
+function loadBlob(it, file) {
   const fr = new FileReader();
   fr.onload = () => {
     const img = new Image();
@@ -219,6 +239,7 @@ function loadFile(input) {
       it.src = c.toDataURL("image/png");
       renderItems();
     };
+    img.onerror = () => log("err", "El archivo no es una imagen válida");
     img.src = fr.result;
   };
   fr.readAsDataURL(file);
